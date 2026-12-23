@@ -24,3 +24,5 @@ Libs: -lopengl32
 "@ | Set-Content "$d/pc/gl.pc" -Encoding ascii
 $env:PKG_CONFIG="D:/Scoop/User/apps/pkg-config/current/pkg-config.exe"
 $env:LDFLAGS="-L$m/mingw64/lib -liconv"
+$env:BISON_PKGDATADIR="$d/usr/share/bison"
+$env:M4="$d/usr/bin/m4.exe"
