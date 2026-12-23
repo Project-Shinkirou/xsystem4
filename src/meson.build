@@ -222,7 +222,7 @@ if get_option('debugger').allowed()
 endif
 
 static_link_args = []
-if host_machine.system() == 'windows'
+if host_machine.system() == 'windows' and not get_option('shinki')
     static_link_args = ['-static', '-lstdc++']
 endif
 

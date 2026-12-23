@@ -9,7 +9,7 @@ if get_option('buildtype').startswith('release')
 endif
 
 static_libs = false
-if host_machine.system() == 'windows'
+if host_machine.system() == 'windows' and not get_option('shinki')
     static_libs = true
 endif
 

@@ -24,11 +24,20 @@ Copy-Item out/shinki_emu_xsystem4.dll out/diagnostic
 python shinki/package.py out/diagnostic --diagnostic
 Assert-ToolSuccess
 if ($Worker) {
-    $lock=[IO.File]::Open("D:\Workspace\shinki-new-build.lock",'OpenOrCreate','ReadWrite','None')
+    . ./shinki/windows-env.ps1
+    $lock=$null
+    for($i=0;$i -lt 60 -and !$lock;$i++) {
+        try { $lock=[IO.File]::Open("D:\Workspace\shinki-new-build.lock",'OpenOrCreate','ReadWrite','None') }
+        catch [IO.IOException] { Start-Sleep -Seconds 5 }
+    }
+    if (!$lock) { throw 'Shared build lock busy' }
     try {
-        meson setup out/worker -Dshinki=true --wrap-mode=nofallback
+        meson setup out/full -Dshinki=true -Dopengles=disabled --wrap-mode=nofallback -Dbuildtype=debug
         Assert-ToolSuccess
-        meson compile -C out/worker -j 1
+        meson compile -C out/full -j 1
         Assert-ToolSuccess
     } finally { $lock.Dispose() }
+    $stage="out/xsystem4-$(Get-Date -Format yyyyMMddHHmmss)"
+    python shinki/stage.py $stage out/full/src/xsystem4.exe out/shinki_emu_xsystem4.dll "$d/mingw64/bin" "$m/mingw64/bin" "$v/bin" out/manager
+    Assert-ToolSuccess
 }

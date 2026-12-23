@@ -45,7 +45,30 @@ static int describe(ShinkiEmuDescriptor *d, E *) {
         {}};
   return 0;
 }
-static fs::path resolve(B path) {
+
+// Only inspect bounded metadata. Leave VM decoding to libsys4.
+static bool plausible(const fs::path &file, bool explicitSelection) {
+  if (!fs::is_regular_file(file) || fs::is_symlink(file))
+    return false;
+  unsigned char h[18]{};
+  std::ifstream f(file, std::ios::binary);
+  if (!f.read(reinterpret_cast<char *>(h), sizeof h))
+    return false;
+  if (memcmp(h, "AI2\0", 4))
+    return explicitSelection;
+  auto le = [&](int off) {
+    uint32_t v = 0;
+    for (int i = 0; i < 4; i++)
+      v |= uint32_t(h[off + i]) << (i * 8);
+    return v;
+  };
+  const auto decoded = le(8), stored = le(12);
+  return decoded >= 8 && decoded <= INT32_MAX && stored >= 6 &&
+         stored <= INT32_MAX && stored <= fs::file_size(file) - 16 &&
+         (h[16] & 15) == 8 && (h[16] >> 4) <= 7 &&
+         ((unsigned(h[16]) << 8) + h[17]) % 31 == 0;
+}
+static fs::path resolve(B path, fs::path *code = nullptr) {
   auto s = view(path);
   if (s.empty() || s.find('\0') != s.npos)
     return {};
@@ -54,15 +77,21 @@ static fs::path resolve(B path) {
     p /= fs::exists(p / L"System40.ini") ? L"System40.ini" : L"AliceStart.ini";
   if (!fs::is_regular_file(p))
     return {};
-  if (!_wcsicmp(p.extension().c_str(), L".ain"))
-    return fs::file_size(p) > 8 ? p : fs::path();
+  if (!_wcsicmp(p.extension().c_str(), L".ain")) {
+    if (code)
+      *code = p;
+    return plausible(p, true) ? p : fs::path();
+  }
   if (_wcsicmp(p.extension().c_str(), L".ini") || fs::file_size(p) > 1048576)
     return {};
   std::ifstream in(p);
   std::string line;
   while (std::getline(in, line)) {
     auto pos = line.find('=');
-    if (pos == line.npos || line.substr(0, pos).find("CodeName") == line.npos)
+    auto lhs = line.substr(0, pos);
+    lhs.erase(0, lhs.find_first_not_of(" \t"));
+    lhs.erase(lhs.find_last_not_of(" \t") + 1);
+    if (pos == line.npos || lhs != "CodeName")
       continue;
     auto a = line.find('"', pos), b = line.find('"', a + 1);
     if (a == line.npos || b == line.npos)
@@ -77,8 +106,11 @@ static fs::path resolve(B path) {
         continue;
       auto f = p.parent_path() / w;
       if (!_wcsicmp(f.extension().c_str(), L".ain") && fs::is_regular_file(f) &&
-          fs::file_size(f) > 8)
+          plausible(f, true)) {
+        if (code)
+          *code = f;
         return p;
+      }
     }
   }
   return {};
@@ -88,12 +120,14 @@ static int probe(B path, ShinkiEmuProbeResult *r, E *) {
     return 2;
   *r = {};
   try {
-    auto p = resolve(path);
+    fs::path code;
+    auto p = resolve(path, &code);
     if (p.empty())
       return 8;
     static thread_local std::string id;
-    id = p.stem().u8string();
-    *r = {bytes(id.c_str()), bytes("ain"), 8500, 0};
+    id = code.stem().u8string();
+    *r = {bytes(id.c_str()), bytes("ain"),
+          plausible(code, false) ? 9500u : (code == p ? 3000u : 8000u), 0};
     return 0;
   } catch (...) {
     return 8;
