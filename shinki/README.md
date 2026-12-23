@@ -5,7 +5,7 @@ Local Windows development candidate. No release or game acceptance.
 ## Baseline
 
 * Upstream nunuhara/xsystem4 5d7336a6eee927b63833bbba4c40316360238f35 and nunuhara/libsys4 5fdced55735778bb5d5856041930dbbc70daba2d. The VM stays upstream. See COPYING in both repositories and GPL-2.0-or-later notices in system4.c. Retain font licenses, shader sources and dependency notices. Check static FFmpeg configuration, dependency licensing and corresponding source before distribution.
-* Manager 0.7.0 at 7adbee3900d7bdc53e78d1cd34730be0cc73b5e2 pins CoreKit e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922. Built against CoreKit c727bf162d479431254d859184dfad5d27778a6a. Both native headers use layout 53484b4900040002. The default local CoreKit directory is older.
+* Manager 0.7.0 at 7adbee3900d7bdc53e78d1cd34730be0cc73b5e2 pins CoreKit e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922. Build the adapter with CoreKit 35f7db403eb294afccc65f199e60c99a5656f984. Both native headers use layout 53484b4900040002. The default local CoreKit directory is older.
 * Standalone package and implementation xsystem4 under system4. The coordinator can review producer and runtime-cores records after acceptance. Keep CrySirror and its default selection intact. No Manager inventory changes.
 * E:/Games recursive scans for *.ain, System40.ini and AliceStart.ini returned zero files. 无样本，未做游戏实测. No sample content or keys are included. Follow game_compatibility.md. Rance X and later games are unsupported.
 

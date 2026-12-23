@@ -6,6 +6,7 @@
 #include <memory>
 #include <objbase.h>
 #include <shinki_emu.h>
+#include <shinki_cpu_bytes.hpp>
 #include <string_view>
 #include <thread>
 namespace fs = std::filesystem;
@@ -300,13 +301,9 @@ static int frame(H h, ShinkiEmuFrameIdentity last, ShinkiEmuFrameSurface *out,
   if (c->w != s->info.raster.width || c->h != s->info.raster.height)
     return fail(e, "Changed GL extent");
   auto stride = s->info.stride;
-  auto n = stride * c->h;
-  auto p = (uint8_t *)malloc(n);
-  if (!p)
+  out->cpu = shinki::copy_rows(c->rgba, sizeof c->rgba, stride, c->h, true);
+  if (!out->cpu.owner)
     return fail(e, "Frame allocation failed");
-  for (unsigned i = 0; i < c->h; i++)
-    memcpy(p + i * stride, c->rgba + (c->h - 1 - i) * stride, stride);
-  out->cpu = {{p, n}, p, [](void *p) { free(p); }};
   out->state = 1;
   out->timestamp_ns = GetTickCount64() * 1000000ULL;
   return 0;
