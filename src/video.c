@@ -1,3 +1,6 @@
+#ifdef XS_SHINKI
+#include "../shinki/child.h"
+#endif
 /* Copyright (C) 2019 Nunuhara Cabbage <nunuhara@haniwa.technology>
  * Copyright (C) 2000- Fumihiko Murata <fmurata@p1.tcnet.ne.jp>
  *
@@ -248,7 +251,13 @@ int gfx_init(void)
 				       SDL_WINDOWPOS_UNDEFINED,
 				       config.view_width,
 				       config.view_height,
-				       SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+				       SDL_WINDOW_OPENGL |
+#ifdef XS_SHINKI
+    (xs_hidden()?SDL_WINDOW_HIDDEN:SDL_WINDOW_SHOWN) |
+#else
+    SDL_WINDOW_SHOWN |
+#endif
+    SDL_WINDOW_RESIZABLE);
 	if (!sdl.window)
 		ERROR("SDL_CreateWindow failed: %s", SDL_GetError());
 
@@ -442,7 +451,14 @@ void gfx_swap(void)
 	};
 	gfx_render(&job);
 
-	SDL_GL_SwapWindow(sdl.window);
+	#ifdef XS_SHINKI
+    unsigned char *dst=xs_begin(sdl.viewport.w,sdl.viewport.h);
+    if(dst){
+        glReadPixels(sdl.viewport.x,sdl.viewport.y,sdl.viewport.w,sdl.viewport.h,GL_RGBA,GL_UNSIGNED_BYTE,dst);
+        xs_end();
+    }
+#endif
+    SDL_GL_SwapWindow(sdl.window);
 	glBindFramebuffer(GL_FRAMEBUFFER, main_surface_fb);
 	glViewport(0, 0, sdl.w, sdl.h);
 

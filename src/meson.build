@@ -231,6 +231,10 @@ if get_option('buildtype').startswith('release')
     winsys = 'windows'
 endif
 
+if get_option('shinki')
+    xsystem4 += files('../shinki/child.c')
+    add_project_arguments('-DXS_SHINKI', language : 'c')
+endif
 executable('xsystem4', xsystem4,
            dependencies : xsystem4_deps,
            c_args : ['-Wno-unused-parameter'],

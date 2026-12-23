@@ -1,3 +1,6 @@
+#ifdef XS_SHINKI
+#include "../shinki/child.h"
+#endif
 /* Copyright (C) 2019 Nunuhara Cabbage <nunuhara@haniwa.technology>
  *
  * This program is free software; you can redistribute it and/or modify
@@ -226,7 +229,11 @@ void mouse_get_pos(int *x, int *y)
 {
 	int wx, wy;
 	SDL_PumpEvents();
-	SDL_GetMouseState(&wx, &wy);
+	#ifdef XS_SHINKI
+    xs_mouse(&wx,&wy);
+#else
+    SDL_GetMouseState(&wx, &wy);
+#endif
 	*x = (wx - sdl.viewport.x) * sdl.w / sdl.viewport.w;
 	*y = (wy - sdl.viewport.y) * sdl.h / sdl.viewport.h;
 }
@@ -620,7 +627,10 @@ static void handle_window_event(SDL_Event *e)
 void handle_window_events(void)
 {
 	SDL_Event e;
-	while (SDL_PollEvent(&e)) {
+	#ifdef XS_SHINKI
+    xs_events();
+#endif
+    while (SDL_PollEvent(&e)) {
 		switch (e.type) {
 		case SDL_QUIT:
 			vm_exit(0);
@@ -637,7 +647,10 @@ void handle_events(void)
 	fire_deferred_events();
 
 	SDL_Event e;
-	while (SDL_PollEvent(&e)) {
+	#ifdef XS_SHINKI
+    xs_events();
+#endif
+    while (SDL_PollEvent(&e)) {
 		switch (e.type) {
 		case SDL_QUIT:
 			vm_exit(0);

@@ -1,3 +1,6 @@
+#ifdef XS_SHINKI
+#include "../shinki/child.h"
+#endif
 /* Copyright (C) 2019 Nunuhara Cabbage <nunuhara@haniwa.technology>
  *
  * This program is free software; you can redistribute it and/or modify
@@ -113,7 +116,10 @@ static void audio_callback(possibly_unused void *data, Uint8 *stream, int len)
 	sts_mixer_mix_audio(&master->mixer, stream, len / (sizeof(float) * 2));
 	if (master->muted) {
 		memset(stream, 0, len);
-	}
+    }
+#ifdef XS_SHINKI
+    xs_pcm(stream,len);
+#endif
 }
 
 static void audio_device_init(void)

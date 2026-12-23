@@ -1,3 +1,6 @@
+#ifdef XS_SHINKI
+#include "../shinki/child.h"
+#endif
 /* Copyright (C) 2019 Nunuhara Cabbage <nunuhara@haniwa.technology>
  *
  * This program is free software; you can redistribute it and/or modify
@@ -448,12 +451,18 @@ enum {
 
 static void error_handler(const char *msg)
 {
-	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "xsystem4", msg, NULL);
+	#ifdef XS_SHINKI
+    if (xs_hidden()) return;
+#endif
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "xsystem4", msg, NULL);
 }
 
 int main(int argc, char *argv[])
 {
-	sys_error_handler = error_handler;
+	#ifdef XS_SHINKI
+    if (xs_start(&argc,&argv)<0) return 1;
+#endif
+    sys_error_handler = error_handler;
 
 	char *ainfile;
 	int err = AIN_SUCCESS;
