@@ -7,6 +7,7 @@
 #include <objbase.h>
 #include <shinki_emu.h>
 #include <shinki_cpu_bytes.hpp>
+#include <string>
 #include <string_view>
 #include <thread>
 namespace fs = std::filesystem;

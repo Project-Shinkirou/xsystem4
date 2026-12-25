@@ -21,7 +21,7 @@ Assert-ToolSuccess
 & ./out/channel_test.exe
 Assert-ToolSuccess
 Copy-Item out/shinki_emu_xsystem4.dll out/diagnostic
-python shinki/package.py out/diagnostic --diagnostic
+python shinki/diagnostic.py out/diagnostic --diagnostic
 Assert-ToolSuccess
 if ($Worker) {
     $python=(Get-Command python).Source

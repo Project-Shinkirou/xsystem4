@@ -1,5 +1,5 @@
-"""Create an independent v2 manifest. A diagnostic directory is never zipped."""
-import argparse, hashlib, json, pathlib, zipfile
+"""Describe local development files for inspection. No distribution archive."""
+import argparse, hashlib, json, pathlib
 p = argparse.ArgumentParser()
 p.add_argument('directory',type=pathlib.Path)
 p.add_argument('--diagnostic',action='store_true')
@@ -20,6 +20,3 @@ manifest=dict(schema='shinki.emu.core_package.v2',plugin_id='xsystem4',library=l
     runtime=dict(display_name='xsystem4',target='x86_64-pc-windows-msvc',
         android_context='optional',implementations=[dict(plugin_id='xsystem4',family_id='system4')]))
 (root/'core.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
-if not args.diagnostic:
-    with zipfile.ZipFile(root.with_suffix('.zip'),'w',zipfile.ZIP_DEFLATED) as z:
-        for name in ['core.json']+[item['path'] for item in files]: z.write(root/name,name)

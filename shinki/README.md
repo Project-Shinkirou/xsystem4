@@ -2,6 +2,28 @@
 
 Local Windows development candidate. No release or game acceptance.
 
+## CoreKit candidate CI
+
+Pull requests to `shinki` run the read-only Windows x64 ABI check.
+CoreKit `75a344142dff795d7978b09b820eb8bed7922f78` runs the locked
+Rust producer and resolves the DLL and license closure. It does not stage,
+upload or publish a package. The build-only Cargo version does not reserve
+a release sequence. The standalone DLL needs the separate game worker.
+
+For a local check, initialize submodules recursively and place that CoreKit
+checkout at `../corekit`. Use a Visual Studio x64 developer prompt with CMake,
+Ninja, Rust and Python 3.11 or later.
+
+```sh
+python .shinki/core-ci.py --target x86_64-pc-windows-msvc --mode standalone --out ../core-build-input
+```
+
+The Windows test loads the MSVC DLL and checks the descriptor, CPU frame
+extension, rejected open and ABI rejection paths. The MSYS2 worker, runtime
+DLLs, fonts and shaders still require a reviewed dependency and source
+inventory before distribution. The older MinGW instructions below document
+the separate development build.
+
 ## Baseline
 
 * Upstream nunuhara/xsystem4 5d7336a6eee927b63833bbba4c40316360238f35 and nunuhara/libsys4 5fdced55735778bb5d5856041930dbbc70daba2d. The VM stays upstream. See COPYING in both repositories and GPL-2.0-or-later notices in system4.c. Retain font licenses, shader sources and dependency notices. Check static FFmpeg configuration, dependency licensing and corresponding source before distribution.
@@ -13,7 +35,7 @@ Local Windows development candidate. No release or game acceptance.
 
 Run shinki/build.ps1 with -CoreKit pointing at the current layout 2 checkout and -SDL2 pointing at the local SDL2 development tree containing include/SDL2 and lib/SDL2.dll. Requires MinGW, Python, Git and both pinned CoreKit revisions in the checkout. The tests use SDL_AUDIODRIVER=dummy. out/diagnostic/core.json describes the DLL alone for inspection. Never install or publish this directory.
 
--Worker additionally requests the batch build lock and invokes Meson with -Dshinki=true and one compile job. Upstream defaults stay unchanged. Use a coherent MinGW development environment with the dependencies listed in meson.build, flex and bison. Stage the dynamically linked xsystem4.exe and its DLL dependencies from this patched build alongside shinki_emu_xsystem4.dll, shaders, fonts and COPYING in a clean directory. Run python shinki/package.py DIRECTORY only after auditing every staged file. The script writes a v2 manifest and ZIP for the Windows x64 Manager target. See the local acceptance results below.
+-Worker additionally requests the batch build lock and invokes Meson with -Dshinki=true and one compile job. Upstream defaults stay unchanged. Use a coherent MinGW development environment with the dependencies listed in meson.build, flex and bison. Stage the dynamically linked xsystem4.exe and its DLL dependencies from this patched build alongside shinki_emu_xsystem4.dll, shaders, fonts and COPYING in a clean directory. The diagnostic script records a local inventory. Only CoreKit may produce distribution archives. See the local acceptance results below.
 
 ## Coverage and checkpoint
 
@@ -28,7 +50,7 @@ Run shinki/build.ps1 with -CoreKit pointing at the current layout 2 checkout and
 | Media, fonts and text | Original FFmpeg or pl_mpeg selection, FreeType and game-specific text logic preserved. | No movie, complex gameplay, font fallback or caption verification. No additional host text or GPU extensions claimed. |
 | Web and other targets | Existing upstream non-Shinki builds kept. New transport depends on Windows APIs. | No Linux, macOS, Android or iOS adapter. Emscripten 6.0.6 with SDL 2.32.10 headers failed syntax checks on src/video.c, src/movie_ffmpeg.c and src/audio_mixer.c for cglm/cglm.h, libavcodec/avcodec.h and sndfile.h. LLVM 20.1 versus expected 24 warning. SDL port compilation stopped to avoid contention. No Worker v3 package. Web needs cooperative execution, file and PCM services and verified GLES shaders. |
 
-Next verify game startup through the unchanged Manager with a legitimate sample. No synthetic game fixtures. Recheck probe identity, Unicode paths, per-game saves, PCM progress, input, exit and retained frame leases before considering metadata. No release or CI.
+Next verify game startup through the unchanged Manager with a legitimate sample. No synthetic game fixtures. Recheck probe identity, Unicode paths, per-game saves, PCM progress, input, exit and retained frame leases before considering metadata. No approved release.
 
 ## Local dynamic build
 

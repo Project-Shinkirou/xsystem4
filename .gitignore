@@ -2,3 +2,6 @@ build
 *.ain
 .dir-locals.el
 /subprojects/cglm
+/target/
+/out/
+/subprojects/.wraplock

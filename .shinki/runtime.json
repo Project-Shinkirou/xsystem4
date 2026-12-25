@@ -1,0 +1,10 @@
+{
+  "display_name": "xsystem4",
+  "android_context": "optional",
+  "implementations": [
+    {
+      "plugin_id": "xsystem4",
+      "family_id": "system4"
+    }
+  ]
+}
