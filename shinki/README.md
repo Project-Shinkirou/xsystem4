@@ -72,3 +72,20 @@ The standalone development ZIP was built locally from the producer at cbe960e wi
 * The v2 manifest covers 96 files, including the worker, 36 DLLs in total, shaders, fonts and notices. Staged worker --version exited successfully with only System32 on PATH and SDL_AUDIODRIVER=dummy. check.cpp loaded the staged DLL and passed.
 * To reproduce the Manager check, export the unchanged Manager 0.7.0 source tree privately and copy shinki/consumer.rs to Source/Manager/shinki-emu-core-distribution/src/bin/xsystem4_check.rs in that export. Build with cargo build --locked --offline -j2 -p shinki-emu-core-distribution --bin xsystem4_check. Run the resulting binary with the local ZIP path and SDL_AUDIODRIVER=dummy and SHINKI_HEADLESS_AUDIO_DEVICE=nullaudiodevice. The check passed stage_package_v2, apply_pending_v2, read_package_v2, verify_package_v2 and LoadedFamilyPlugin::load_for_plugin for system4 / xsystem4 in a temporary installation. This is a check of the official source consumer. GUI installation and game rendering remain untested.
 * Only producer source and upstream material belong in Git. Never distribute this development ZIP before the additional runtime license and corresponding-source review. The upstream push workflow is archived outside the active workflow directory on this branch.
+## Worker-inclusive Windows acceptance
+
+For a private complete candidate, build the worker from this checkout with
+the pinned libsys4 submodule and Meson shinki option. Run
+`python shinki/stage.py EMPTY_DIRECTORY out/full/src/xsystem4.exe --worker-only SEARCH_DIRS...`
+with explicit reviewed DLL search directories. The helper walks x64 PE
+imports and checks the staged executable with the system PATH alone.
+Set `SHINKI_XSYSTEM4_WORKER` to the resulting absolute directory and
+`SHINKI_COREKIT_ROOT` to the CoreKit checkout before running the locked
+producer. Inspect the CoreKit closure for `Resources/xsystem4/xsystem4.exe`,
+its adjacent runtime DLLs, shaders and fonts. Use a new directory for
+each build to avoid stale files.
+
+The local December check covered 94 resource files including 34 worker DLLs.
+The read-only ABI check alone cannot qualify this bundle. Public distribution
+still requires reproducible worker inputs and a corresponding source and
+notice inventory for the exact transitive libraries.

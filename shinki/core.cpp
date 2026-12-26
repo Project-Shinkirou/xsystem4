@@ -206,6 +206,11 @@ static int openGame(const ShinkiEmuOpenRequest *r, ShinkiEmuOpenResult *out,
     if (!len || len >= 32768)
       return fail(e, "Module path unavailable");
     auto root = fs::path(path).parent_path();
+    // CoreKit installs the worker and its private DLLs below Resources.
+    // Keep older flat development bundles usable.
+    auto bundled = root / L"Resources" / L"xsystem4";
+    if (fs::is_directory(bundled))
+      root = bundled;
     auto exe = root / L"xsystem4.exe";
     if (!fs::is_regular_file(exe))
       return fail(e, "Missing xsystem4.exe");

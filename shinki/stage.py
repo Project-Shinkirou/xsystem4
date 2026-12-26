@@ -8,13 +8,14 @@ import pefile
 
 root = Path(sys.argv[1])
 worker = Path(sys.argv[2])
+worker_only = sys.argv[3] == "--worker-only"
 dll = Path(sys.argv[3])
 search = [Path(p) for p in sys.argv[4:]]
 system = Path(os.environ["SystemRoot"]) / "System32"
 if root.exists() and any(root.iterdir()):
     raise SystemExit("Choose an empty staging directory")
 root.mkdir(exist_ok=True, parents=True)
-pending = [worker, dll]
+pending = [worker] if worker_only else [worker, dll]
 seen = set()
 while pending:
     binary = pending.pop()
@@ -45,4 +46,5 @@ for f in ("COPYING", "debugger.scm"):
 env = dict(os.environ, SDL_AUDIODRIVER="dummy", PATH=str(system))
 subprocess.run([str((root / "xsystem4.exe").resolve()), "--version"],
                cwd=root, env=env, check=True, timeout=30)
-subprocess.run([sys.executable, "shinki/diagnostic.py", str(root)], check=True)
+if not worker_only:
+    subprocess.run([sys.executable, "shinki/diagnostic.py", str(root)], check=True)
