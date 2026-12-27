@@ -1,0 +1,10 @@
+{
+  "adapter_branch": "shinki",
+  "release_sequence": 1,
+  "upstream_identity": {
+    "repo": "https://github.com/nunuhara/xsystem4",
+    "ref_kind": "branch",
+    "ref_name": "master",
+    "commit": "5d7336a6eee927b63833bbba4c40316360238f35"
+  }
+}

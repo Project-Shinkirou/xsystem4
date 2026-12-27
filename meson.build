@@ -47,6 +47,14 @@ bison = find_program('bison')
 
 incdir = include_directories('include')
 
+# Bundled libraries request static imports on Windows. Use the worker's private DLLs.
+if host_machine.system() == 'windows' and get_option('shinki')
+  meson.override_dependency('libpng', dependency('libpng', static : false), static : true)
+  meson.override_dependency('libturbojpeg', dependency('libturbojpeg', static : false), static : true)
+  meson.override_dependency('libwebp', dependency('libwebp', static : false), static : true)
+  meson.override_dependency('libdeflate', dependency('libdeflate', static : false), static : true)
+endif
+
 libsys4_proj = subproject('libsys4')
 libsys4_dep = libsys4_proj.get_variable('libsys4_dep')
 
