@@ -1,7 +1,9 @@
-$m='D:/Scoop/Global/apps/msys2/current'
+if (!$env:MSYS2_ROOT -or !$env:VCPKG_ROOT) { throw "Set MSYS2_ROOT and VCPKG_ROOT before staging the worker" }
+$m=$env:MSYS2_ROOT.Replace('\','/')
+if (!$env:PKG_CONFIG) { $env:PKG_CONFIG=(Get-Command pkg-config -ErrorAction Stop).Source }
 $d="$PWD/out/deps".Replace('\','/')
-$v='D:/vcpkg/installed/x64-windows'
-$env:Path="D:/Scoop/User/apps/pkg-config/current;$d/mingw64/bin;$m/mingw64/bin;$d/usr/bin;$env:Path;$m/usr/bin;$v/bin"
+$v=(Join-Path $env:VCPKG_ROOT "installed/x64-windows").Replace('\','/')
+$env:Path="$(Split-Path $env:PKG_CONFIG);$d/mingw64/bin;$m/mingw64/bin;$d/usr/bin;$env:Path;$m/usr/bin;$v/bin"
 $env:PKG_CONFIG_PATH="$d/pc"
 $env:CC='gcc'
 $env:SDL_AUDIODRIVER='dummy'
@@ -22,7 +24,6 @@ Description: Windows OpenGL
 Version: 1.1
 Libs: -lopengl32
 "@ | Set-Content "$d/pc/gl.pc" -Encoding ascii
-$env:PKG_CONFIG="D:/Scoop/User/apps/pkg-config/current/pkg-config.exe"
 $env:LDFLAGS="-L$m/mingw64/lib -liconv"
 $env:BISON_PKGDATADIR="$d/usr/share/bison"
 $env:M4="$d/usr/bin/m4.exe"

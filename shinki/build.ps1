@@ -8,7 +8,9 @@ $env:Path="$SDL2/lib;$env:Path"
 $include='Source/FamilyApi/shinki-emu-abi/include'
 function Assert-ToolSuccess { if($LASTEXITCODE){throw "Tool exited with $LASTEXITCODE"} }
 New-Item -ItemType Directory -Force out/abi,out/diagnostic | Out-Null
-git -C $CoreKit show "e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922:$include/shinki_emu.h" | Set-Content out/abi/shinki_emu.h -Encoding ascii
+$revision = (Select-String -LiteralPath .github/workflows/core-publish.yml -Pattern 'core-ci.yml@([a-f0-9]{40})').Matches.Groups[1].Value
+if (!$revision) { throw "Missing CoreKit pin" }
+git -C $CoreKit show "$($revision):$include/shinki_emu.h" | Set-Content out/abi/shinki_emu.h -Encoding ascii
 Assert-ToolSuccess
 g++ -std=c++17 -static -shared "-I$CoreKit/$include" shinki/core.cpp -lole32 -o out/shinki_emu_xsystem4.dll
 Assert-ToolSuccess
@@ -28,10 +30,10 @@ if ($Worker) {
     . ./shinki/windows-env.ps1
     $lock=$null
     for($i=0;$i -lt 60 -and !$lock;$i++) {
-        try { $lock=[IO.File]::Open("D:\Workspace\shinki-new-build.lock",'OpenOrCreate','ReadWrite','None') }
+        try { $lock=[IO.File]::Open((Join-Path $PWD "out/build.lock"),'OpenOrCreate','ReadWrite','None') }
         catch [IO.IOException] { Start-Sleep -Seconds 5 }
     }
-    if (!$lock) { throw 'Shared build lock busy' }
+    if (!$lock) { throw 'Worker build directory is busy' }
     try {
         meson setup out/full -Dshinki=true -Dopengles=disabled --wrap-mode=nofallback -Dbuildtype=debug
         Assert-ToolSuccess
