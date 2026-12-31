@@ -1,10 +1,11 @@
-"""Build and check the native ABI owner. No release identity or upload."""
+"""Build a single target. CoreKit verifies the closure and stages release artifacts."""
 import argparse
+import json
 from pathlib import Path
 import subprocess
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--target", required=True, choices=["x86_64-pc-windows-msvc"])
+parser.add_argument("--target", required=True, choices=[row["target"] for row in json.loads(Path(__file__).with_name("targets.json").read_bytes())])
 parser.add_argument("--mode", required=True, choices=["standalone"])
 parser.add_argument("--out", required=True, type=Path)
 args = parser.parse_args()
